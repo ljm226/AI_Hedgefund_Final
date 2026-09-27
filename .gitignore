@@ -1,0 +1,19 @@
+# Secrets: API keys and the SEC contact. A template without values (.env.example) may be committed.
+.env
+.env.*
+!.env.example
+
+# Python environment and caches
+.venv/
+__pycache__/
+*.py[cod]
+
+# Jupyter autosaves
+.ipynb_checkpoints/
+
+# Generated data: the notebooks rebuild it, and it grows with every run
+company_evaluation/Data/
+macro_report/macro_output/
+
+# macOS folder metadata
+.DS_Store

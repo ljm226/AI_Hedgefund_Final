@@ -1,0 +1,228 @@
+AI HEDGE FUND: PROJECT OVERVIEW
+As of September 27, 2026
+
+======================================================================
+1. PURPOSE
+======================================================================
+
+A research pipeline for a long-only U.S. equity portfolio. Each month it narrows
+the current S&P 500 down to a portfolio of 6 to 12 stocks.
+
+Success is measured by Fama-French 3-factor (FF3) alpha: the return the portfolio
+earns beyond what its exposure to the overall market, company size and value
+would explain. Every design choice below serves that one measure.
+
+
+======================================================================
+2. ARCHITECTURE
+======================================================================
+
+The pipeline is a funnel. Cheap, broad checks run on every company first, and
+costly, deep judgment runs only on the few that survive.
+
+  Stage 1: Macro report
+      An AI-written summary of economic conditions, drawn from economic data,
+      news and background sources.
+
+  Stage 2: Company data
+      News headlines, market data, and SEC filings (text and financial
+      figures) for every S&P 500 company.
+
+  Stage 3: Evaluation, built in three phases
+      Phase 1: Numeric scoring and backtest (whole index)
+      Phase 2: Reading filings with AI, final ranking, about 30 finalists
+      Phase 3: Survey of an AI analyst, final pick of 6 to 12 stocks
+
+  Later stage: Portfolio weights (planned)
+
+The work is split across four notebooks, run in this order: macro report,
+company research pull (Stage 2 and Phase 1), filing text evaluation (Phase 2),
+and survey (Phase 3).
+
+Each run's results are saved in a folder named for its date. Filing text and
+the AI's reading of each filing are saved permanently, so no filing is ever
+read twice.
+
+
+======================================================================
+3. STRATEGIC PILLARS
+======================================================================
+
+1. Aim at alpha, not factor exposure
+   The signals are ones whose returns haven't been explained by market, size
+   or value exposure:
+   - profitability
+   - earnings quality
+   - modest asset growth
+   - share buybacks
+   - earnings and revenue growth
+   - price momentum
+   - low market beta
+   Classic valuation ratios are deliberately left out.
+
+2. Use only what was known at the time
+   Every numeric signal can be computed as of any past date, using only data
+   public on that date. The model that is backtested is the same model that
+   runs live.
+
+3. Order the stages from cheap to expensive
+   Numeric signals score the whole index. The AI reads company filings. The
+   costliest step, the survey, sees only the finalists and current holdings.
+
+4. Keep tested signals separate from untested ones
+   The numeric signals are checked against five years of history. The AI
+   stages can't be backtested, because the AI already knows what happened
+   after an old filing, so they will be judged by live results. The survey
+   shares the final decision with the tested ranking instead of overriding it.
+
+5. Rules for disqualifiers, rankings for everything else
+   Hard gates remove companies with disqualifying problems: stale filings,
+   too little trading history, a pending acquisition, bankruptcy risk,
+   restated accounts, or weak internal controls. Every other company is
+   ranked, and financial figures are compared within each sector.
+
+6. Control cost
+   - Each filing is read by the AI only once.
+   - Routine and older filings are checked by their disclosure type, without
+     the AI.
+   - A company's short filings are read together.
+   - Calls are paced to stay within the free AI tier, and an interrupted run
+     picks up where it left off.
+
+
+======================================================================
+4. COMPLETED: PHASES 1 TO 3
+======================================================================
+
+----------------------------------------------------------------------
+PHASE 1: Numeric scoring and backtest (complete)
+----------------------------------------------------------------------
+- Collects daily price history, stock splits and the Fama-French factor data.
+- Builds three groups of signals:
+  - Price: risk-adjusted momentum and low market beta.
+  - Financials: seven measures from SEC filings, compared within each sector
+    and adjusted for stock splits.
+  - Sentiment: the tone of recent news headlines.
+- Applies gates that remove companies with stale filings or too little
+  trading history.
+- Combines the groups, weighted equally, into one score for every company.
+- Backtests the signals over five years of monthly data. It checks whether
+  each signal predicts the next month's FF3 alpha, and whether a portfolio of
+  the top-ranked companies earns alpha beyond the index as a whole.
+- Status: tested and run on a 30-company sample.
+
+----------------------------------------------------------------------
+PHASE 2: Filing text evaluation and final ranking (complete)
+----------------------------------------------------------------------
+- The AI reads each company's annual and quarterly reports (their key
+  sections plus internal controls) and its current event filings. It rates
+  each filing on four topics:
+  - business momentum
+  - changes in risk
+  - management outlook
+  - accounting and legal issues
+- It also raises red flags and writes a short summary of each filing.
+- Red flags remove a company: agreed to be acquired, bankruptcy or
+  going-concern doubt, restated financials, or a material weakness in
+  internal controls.
+- Adds a fourth signal group, filing text, to the three from Phase 1, and
+  selects about 30 finalists.
+- To work within the free AI tier, it:
+  - skips routine filings
+  - checks older filings by their disclosure type
+  - reads a company's short filings together
+  - paces calls under the per-minute limits
+  - stops cleanly at the daily limit and resumes later
+- Status: complete for the 30-company sample. For example, it correctly
+  removed a company under a pending take-private deal.
+
+----------------------------------------------------------------------
+PHASE 3: Survey and final pick (built, not yet live)
+----------------------------------------------------------------------
+- An AI analyst is surveyed about each finalist and each current holding. It
+  sees:
+  - the macro report
+  - recent headlines
+  - market and analyst data
+  - the company's financial signals next to its sector's typical values
+  - summaries of its recent filings
+- For each company it writes a report, a score for expected performance
+  beyond what market, size and value exposure explain, and a confidence
+  rating.
+- The final ranking weighs the Phase 2 score and the survey score equally.
+- The monthly portfolio rule: keep holdings still ranked in the top 20, fill
+  up to 10 stocks with the best new names, and never hold more than 12.
+  Weights are equal for now.
+- Output: a buy, keep and sell list with a reason for every sale. You place
+  the trades and update your holdings list.
+- Status: built and tested with simulated answers. The survey tool doesn't
+  yet support the project's Python version, which blocks the first real run.
+
+----------------------------------------------------------------------
+Supporting work
+----------------------------------------------------------------------
+- Project documentation updated for Phases 1 and 2.
+- Package list updated, and a holdings list template created.
+
+
+======================================================================
+5. ROADMAP: WHAT REMAINS
+======================================================================
+
+Milestone A: Get Phase 3 running (next)
+- Install Python 3.13 and add the survey service's API key. (Your steps.)
+- Rebuild the project environment on Python 3.13, and check the survey code
+  against the installed survey tool.
+- Run a small test survey on one or two companies.
+- Add Phase 3 and the environment change to the project documentation.
+
+Milestone B: First run on the full index
+- Run all stages on the whole S&P 500 instead of the 30-company sample.
+- Reading the filing backlog on the free AI tier takes several days. With
+  billing enabled it takes a few hours, for a modest one-time cost.
+- Run the survey on the finalists and produce the first real portfolio.
+
+Milestone C: Check the numeric signals
+- Review the full-index backtest. Keep the signal groups that predict FF3
+  alpha, and drop any that point the wrong way.
+- Consider adding one more year of financial history, so the earliest
+  backtest months have complete growth figures.
+
+Milestone D: Monthly routine
+- Set a fixed monthly run order and trading routine, including keeping the
+  holdings list up to date after each rebalance.
+
+Milestone E: Track live performance (not yet built)
+- Record each month's picks, and measure the portfolio's realized FF3 alpha
+  over time. This is the only way to judge the AI stages, which can't be
+  backtested.
+
+Milestone F: Portfolio weights (planned)
+- Replace equal weights with a weighting method.
+
+Milestone G: Optional improvements
+- Add more analyst personas or AI models to the survey.
+- Read each company's quarterly reports together, to cut AI calls further.
+- Use discounted batch processing if billing is enabled.
+- Fix a Stage 1 issue: the macro report sometimes uses a label the regime
+  parser doesn't accept.
+- Remove unused files left over from earlier drafts.
+
+
+======================================================================
+6. KEY RISKS AND LIMITATIONS
+======================================================================
+
+- The backtest uses only today's S&P 500 members. Companies that left the
+  index aren't included, so results look better than reality. Judge the
+  ranking against the "all scored companies" baseline.
+- The AI stages (filing reading and the survey) can't be tested on history,
+  so their value will only show in live results.
+- There is little historical news coverage, so the sentiment signal isn't
+  validated.
+- With only 6 to 12 holdings, a single stock's alpha, and the portfolio's
+  over a short period, is statistically noisy.
+- The free AI tier limits how fast large runs finish.
+- Some market data (analyst targets, forward earnings) exists only as a
+  snapshot of today, so it's used as context for the survey, not as a
+  tested signal.

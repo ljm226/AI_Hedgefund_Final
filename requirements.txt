@@ -1,0 +1,16 @@
+# Packages for the AI hedge fund notebooks (Python 3.10 to 3.13: EDSL doesn't support 3.14).
+# Install into your own virtual environment with:
+#   python -m pip install -r requirements.txt
+google-genai>=2.25  # older versions don't support thinking_level
+pandas
+requests
+feedparser
+beautifulsoup4
+python-dotenv
+tqdm
+yfinance
+vaderSentiment
+edgartools  # SEC 10-K / 10-Q / 8-K filings
+ipykernel  # lets VS Code / Jupyter run the notebooks
+edsl  # Stage 3 survey (3_pick_portfolio_with_llm_survey.ipynb); runs on Expected Parrot with EXPECTED_PARROT_API_KEY
+nbstripout  # git commits notebooks without their outputs (set up with: .venv/bin/nbstripout --install)
