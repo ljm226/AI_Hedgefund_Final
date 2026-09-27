@@ -30,14 +30,15 @@ costly, deep judgment runs only on the few that survive.
 
   Stage 3: Evaluation, built in three phases
       Phase 1: Numeric scoring and backtest (whole index)
-      Phase 2: Reading filings with AI, final ranking, about 30 finalists
+      Phase 2: Reading filings with AI, combined score, about 30 finalists
       Phase 3: Survey of an AI analyst, final pick of 6 to 12 stocks
 
   Later stage: Portfolio weights (planned)
 
-The work is split across four notebooks, run in this order: macro report,
-company research pull (Stage 2 and Phase 1), filing text evaluation (Phase 2),
-and survey (Phase 3).
+The work is split across four notebooks, run in this order: the macro report,
+then three numbered company notebooks: data collection, scoring and backtest
+(Stage 2 and Phase 1); filing scoring (Phase 2); and the survey and portfolio
+pick (Phase 3).
 
 Each run's results are saved in a folder named for its date. Filing text and
 the AI's reading of each filing are saved permanently, so no filing is ever
@@ -112,7 +113,7 @@ PHASE 1: Numeric scoring and backtest (complete)
 - Status: tested and run on a 30-company sample.
 
 ----------------------------------------------------------------------
-PHASE 2: Filing text evaluation and final ranking (complete)
+PHASE 2: Filing text evaluation and finalists (complete)
 ----------------------------------------------------------------------
 - The AI reads each company's annual and quarterly reports (their key
   sections plus internal controls) and its current event filings. It rates
@@ -137,14 +138,14 @@ PHASE 2: Filing text evaluation and final ranking (complete)
   removed a company under a pending take-private deal.
 
 ----------------------------------------------------------------------
-PHASE 3: Survey and final pick (built, not yet live)
+PHASE 3: Survey and final pick (built and tested)
 ----------------------------------------------------------------------
 - An AI analyst is surveyed about each finalist and each current holding. It
   sees:
   - the macro report
   - recent headlines
   - market and analyst data
-  - the company's financial signals next to its sector's typical values
+  - the company's financial and price signals, each next to its sector median
   - summaries of its recent filings
 - For each company it writes a report, a score for expected performance
   beyond what market, size and value exposure explain, and a confidence
@@ -155,26 +156,30 @@ PHASE 3: Survey and final pick (built, not yet live)
   Weights are equal for now.
 - Output: a buy, keep and sell list with a reason for every sale. You place
   the trades and update your holdings list.
-- Status: built and tested with simulated answers. The survey tool doesn't
-  yet support the project's Python version, which blocks the first real run.
+- Status: built, and tested live on two companies. The survey costs about
+  1 cent per company, or about 30 cents for a month's finalists.
 
 ----------------------------------------------------------------------
 Supporting work
 ----------------------------------------------------------------------
-- Project documentation updated for Phases 1 and 2.
+- Project documentation updated for all three phases.
+- The project environment was rebuilt on Python 3.13, which the survey tool
+  supports.
 - Package list updated, and a holdings list template created.
+- The project is under version control, which stores notebooks without their
+  outputs.
+- The company notebooks were renamed and numbered in run order, and unused
+  files left over from earlier drafts were removed.
 
 
 ======================================================================
 5. ROADMAP: WHAT REMAINS
 ======================================================================
 
-Milestone A: Get Phase 3 running (next)
-- Install Python 3.13 and add the survey service's API key. (Your steps.)
-- Rebuild the project environment on Python 3.13, and check the survey code
-  against the installed survey tool.
-- Run a small test survey on one or two companies.
-- Add Phase 3 and the environment change to the project documentation.
+Milestone A: First full survey run (next)
+- Run the whole survey notebook on the current sample's finalists, for about
+  30 cents. So far only a two-company test has run live.
+- Check the buy, keep and sell list it produces.
 
 Milestone B: First run on the full index
 - Run all stages on the whole S&P 500 instead of the 30-company sample.
@@ -206,7 +211,6 @@ Milestone G: Optional improvements
 - Use discounted batch processing if billing is enabled.
 - Fix a Stage 1 issue: the macro report sometimes uses a label the regime
   parser doesn't accept.
-- Remove unused files left over from earlier drafts.
 
 
 ======================================================================
