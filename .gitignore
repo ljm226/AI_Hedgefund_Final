@@ -17,3 +17,5 @@ macro_report/macro_output/
 
 # macOS folder metadata
 .DS_Store
+
+.claude/settings.local.json
